@@ -1,5 +1,7 @@
 package com.cognizant.springlearn.controller;
 
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import com.cognizant.springlearn.Country;
 import com.cognizant.springlearn.service.CountryService;
 import org.slf4j.Logger;
@@ -23,6 +25,17 @@ public class CountryController {
         LOGGER.info("START");
 
         Country country = countryService.getCountry();
+
+        LOGGER.info("END");
+
+        return country;
+    }
+    @GetMapping("/countries/{code}")
+    public Country getCountry(@PathVariable String code) {
+
+        LOGGER.info("START");
+
+        Country country = countryService.getCountry(code);
 
         LOGGER.info("END");
 
