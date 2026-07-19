@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Base64;
+
+import com.cognizant.springlearn.util.JwtUtil;
 
 @RestController
 public class AuthenticationController {
@@ -16,15 +19,32 @@ public class AuthenticationController {
             LoggerFactory.getLogger(AuthenticationController.class);
 
     @GetMapping("/authenticate")
-    public Map<String, String> authenticate() {
+    public Map<String, String> authenticate(
+            @RequestHeader("Authorization") String authHeader) {
 
         LOGGER.info("START");
+        LOGGER.debug(authHeader);
 
         Map<String, String> map = new HashMap<>();
-        map.put("token", "");
+
+        String user = getUser(authHeader);
+
+        String token = JwtUtil.generateToken(user);
+
+        map.put("token", token);
 
         LOGGER.info("END");
 
         return map;
+    }
+    private String getUser(String authHeader) {
+
+        String encodedCredentials = authHeader.substring("Basic ".length());
+
+        byte[] decodedBytes = Base64.getDecoder().decode(encodedCredentials);
+
+        String credentials = new String(decodedBytes);
+
+        return credentials.split(":")[0];
     }
 }
